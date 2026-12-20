@@ -92,7 +92,7 @@ Tests run against a throwaway `A0LITE_HOME`; they never touch your real home or 
 
 ```bash
 python3 -m unittest discover -s tests -v   # logic, against a throwaway A0LITE_HOME
-tests/integration.sh                       # real A0 Lite loader in a throwaway home, no model call
+tests/integration.sh                       # real A0 Lite loader in a throwaway home, no model call (needs the `a0` binary on PATH)
 ```
 
 ## Installation
@@ -140,7 +140,7 @@ Set `"mode": "legacy-inject"` in config to also inject the Markdown memories the
 
 ## Standing Instructions
 
-Recall is probabilistic. In `policy-only` mode a stored rule only takes effect if the agent decides to call `memory_search` **before** the action the rule would have prevented — and for a prohibition, that is exactly the moment it has no reason to look. Preferences survive a missed lookup; prohibitions do not.
+Recall is probabilistic. In the default `policy` mode a stored rule only takes effect if the agent decides to call `memory_search` **before** the action the rule would have prevented — and for a prohibition, that is exactly the moment it has no reason to look. Preferences survive a missed lookup; prohibitions do not.
 
 Standing instructions are the answer to that: a small, user-authored file that is injected into **every** session, in every memory mode.
 
@@ -301,7 +301,8 @@ Search behavior notes:
 - Queries with no 3+ character word fall back to an exact substring (LIKE) match, which also covers short and CJK phrases.
 - `memory_search` counts one recall hit per returned entry (`hits`/`last_hit`), which feeds aging and consolidation (see below).
 - `memory_search` results are ranked by FTS score minus a capped recall bonus (`min(hits, 10) × 0.25`), newest first as tie-break; `session_search` is plain FTS order.
-- Message text is truncated to 20,000 characters when indexed; system messages and secret-like messages are never indexed. Chats run without a saved chat (piped input) are not indexed.
+- Message text is truncated to 20,000 characters when indexed — content parts plus, for assistant messages, each tool call's name and arguments; system messages and secret-like messages are never indexed. Chats run without a saved chat (piped input) are not indexed.
+- Result limits: `memory_search` returns at most `limit` entries (default 10, max 50), `session_search` defaults to 5 (max 50); the `/memory search` and `/memory session-search` commands use fixed limits of 20 and 10.
 
 ### Extended Memory Store
 
@@ -318,7 +319,7 @@ This is the **hybrid memory architecture**:
 
 ### Correction Detection
 
-When you correct the agent, it saves immediately — no waiting for the background review. The detector is deliberately conservative (strong phrasing only, English and Italian) to avoid false positives from ordinary conversation; a match is saved as a `correction` entry in global `MEMORY.md` before the turn runs:
+When you correct the agent, it saves immediately — no waiting for the background review. The detector is deliberately conservative (strong phrasing only, English and Italian) to avoid false positives from ordinary conversation; a match is saved as a `correction` entry in global `MEMORY.md` (the saved text capped at 500 characters) before the turn runs:
 
 | You say | What happens |
 |---|---|
@@ -367,7 +368,7 @@ The same background-review call may also create **at most one skill per cycle**,
 
 | Command | What it does |
 |---|---|
-| `/memory` | List entries and counts (global + project) |
+| `/memory` | List every entry, with per-file counts (global + project) |
 | `/memory search <q>` | Search memories |
 | `/memory session-search <q>` | Search past conversations |
 | `/memory index` | (Re)index all past chats |
@@ -376,7 +377,7 @@ The same background-review call may also create **at most one skill per cycle**,
 | `/memory insights` | All entries with hits, last-hit dates and source (md/extended) |
 | `/memory-pin [text \| list \| remove <n> \| clear]` | Manage standing instructions |
 | `/memory-insights` | Same as `/memory insights` |
-| `/memory-interview [key: value; …]` | Onboarding: answer 6 profile questions in dialogs (empty answers are skipped), then save them to `USER.md` as `preference` entries |
+| `/memory-interview [key: value; …]` | Onboarding: answer 6 profile questions in dialogs (empty answers are skipped), then save them to `USER.md` as `preference` entries (arguments also accept `key=value; …` pairs) |
 
 ### `/memory-insights` Output
 
