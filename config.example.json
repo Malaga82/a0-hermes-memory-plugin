@@ -1,0 +1,9 @@
+{
+  "memory": {
+    "mode": "policy",
+    "backgroundReview": true,
+    "reviewTurns": 10,
+    "reviewToolCalls": 15,
+    "agingDays": 90
+  }
+}
