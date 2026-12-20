@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: agent0ai/a0lite
+          path: a0lite
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Unit tests (throwaway A0LITE_HOME, no model call)
+        env:
+          A0LITE_ROOT: ${{ github.workspace }}/a0lite/a0lite
+        run: python -m unittest discover -s tests -v
+      - name: Install A0 Lite (for the loader integration test)
+        if: matrix.python-version == '3.13'
+        run: pip install ./a0lite
+      - name: Loader integration test (throwaway home, no model call)
+        if: matrix.python-version == '3.13'
+        run: sh tests/integration.sh
