@@ -8,7 +8,7 @@
 
 </div>
 
-[![CI](https://github.com/Malaga82/a0-hermes-memory-plugin/actions/workflows/ci.yml/badge.svg)](https://github.com/Malaga82/a0-hermes-memory-plugin/actions/workflows/ci.yml)
+[![CI](https://github.com/Malaga82/a0-hermes-memory-plugin/actions/workflows/ci.yml/badge.svg)](https://github.com/Malaga82/a0-hermes-memory-plugin/actions/workflows/ci.yml) [![A0 Lite Plugin](https://api.agent-zero.ai/lite/plugins/badge.svg?repo=malaga82/a0-hermes-memory-plugin)](https://www.agent-zero.ai/p/lite/plugins/?repo=malaga82/a0-hermes-memory-plugin)
 
 Your A0 Lite agent normally forgets everything when you close a session. **This plugin fixes that.**
 

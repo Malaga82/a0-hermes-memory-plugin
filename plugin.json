@@ -3,5 +3,10 @@
   "title": "Hermes Memory",
   "description": "Persistent memory, session search and secret scanning (Hermes-style) for A0 Lite",
   "version": "0.2.4",
-  "a0lite": ">=0.16"
+  "a0lite": ">=0.16",
+  "categories": [
+    "memory",
+    "skills",
+    "context"
+  ]
 }
